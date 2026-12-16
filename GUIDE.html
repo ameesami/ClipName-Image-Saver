@@ -3,219 +3,373 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ClipName Image Saver: clipboard filename guide</title>
+<title>ClipName Image Saver: user guide</title>
+<script>
+  // Apply saved / system theme before paint
+  (function () {
+    var t = localStorage.getItem('cn-theme');
+    if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
 <style>
   :root {
-    --bg: #f6f6f4;
+    --bg: #f3f2ee;
     --card: #ffffff;
-    --ink: #2b2b2b;
-    --muted: #6b6b68;
-    --line: #e3e2de;
-    --accent: #4a6a8a;
-    --accent-soft: #e8eef4;
-    --warn: #8a6a2a;
-    --warn-soft: #f6f0e3;
-    --code: #f0efeb;
+    --tile: #f3f2ee;
+    --line: #e2e0da;
+    --line-strong: #d3d0c8;
+    --ink: #1f2124;
+    --muted: #5f625f;
+    --accent: #2f6b4f;
+    --accent-soft: #e4eee8;
+    --warn: #8a5a12;
+    --warn-soft: #f5ecdc;
+    --focus: #2f6b4f;
+    --radius: 12px;
+    --radius-sm: 7px;
+    --sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --display: "Inter Tight", "Inter", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    --mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace, monospace;
   }
+  [data-theme="dark"] {
+    --bg: #1b1e24;
+    --card: #23272f;
+    --tile: #1b1e24;
+    --line: #353a44;
+    --line-strong: #464c58;
+    --ink: #ecebe7;
+    --muted: #a3a7ad;
+    --accent: #9fd0b4;
+    --accent-soft: #24332c;
+    --warn: #e6c48a;
+    --warn-soft: #332b1f;
+    --focus: #9fd0b4;
+  }
+
   * { box-sizing: border-box; }
+  html { color-scheme: light; }
+  [data-theme="dark"] { color-scheme: dark; }
   body {
     margin: 0;
     background: var(--bg);
     color: var(--ink);
-    font: 15px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
+    font: 15px/1.6 var(--sans);
+    -webkit-font-smoothing: antialiased;
   }
-  main { max-width: 780px; margin: 0 auto; padding: 40px 24px 80px; }
-  header { margin-bottom: 32px; }
-  header p { color: var(--muted); margin: 6px 0 0; }
-  h1 { font-size: 26px; margin: 0; font-weight: 600; }
-  h2 {
-    font-size: 18px; font-weight: 600; margin: 0 0 12px;
-    display: flex; align-items: center; gap: 10px;
+  main { max-width: 1240px; margin: 0 auto; padding: 48px 44px 72px; }
+
+  /* Hero */
+  .eyebrow {
+    font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--muted); margin: 0;
   }
-  .num {
-    flex: none; width: 26px; height: 26px; border-radius: 50%;
-    background: var(--accent); color: #fff; font-size: 13px;
-    display: inline-flex; align-items: center; justify-content: center;
+  .hero .eyebrow { color: var(--accent); }
+  h1 {
+    font-family: var(--display);
+    font-size: clamp(52px, 8vw, 92px);
+    font-weight: 800; letter-spacing: -0.055em; line-height: 1;
+    margin: 22px 0 26px;
   }
-  section {
+  .lead { color: var(--muted); max-width: 880px; margin: 0; font-size: 14.5px; }
+
+  .toolbar { display: flex; align-items: center; gap: 12px 20px; margin: 26px 0 0; flex-wrap: wrap; }
+  .meta { color: var(--muted); font-size: 14px; margin: 18px 0 0; }
+  .btn {
+    font: inherit; font-size: 14px; color: var(--ink);
+    background: var(--card); border: 1.5px solid var(--ink);
+    border-radius: var(--radius-sm); padding: 8px 12px; cursor: pointer;
+  }
+  [data-theme="dark"] .btn { border-color: var(--line-strong); }
+  .btn:hover { background: var(--tile); }
+  .btn:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .toc { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+  a { color: var(--ink); text-underline-offset: 3px; }
+  .toc a { color: var(--muted); }
+  .toc a:hover { color: var(--ink); }
+
+  /* Sections */
+  h2.group {
+    font-family: var(--display);
+    color: var(--accent); font-size: 19px; font-weight: 700; letter-spacing: -0.01em;
+    margin: 52px 0 16px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+  .grid.one { grid-template-columns: 1fr; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } main { padding: 32px 20px 56px; } }
+
+  .card {
     background: var(--card); border: 1px solid var(--line);
-    border-radius: 10px; padding: 22px 24px; margin-bottom: 18px;
+    border-radius: var(--radius); padding: 22px 22px 20px;
   }
-  ol, ul { padding-left: 22px; margin: 8px 0; }
+  .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .card h3 { font-family: var(--display); font-size: 19px; font-weight: 700; margin: 4px 0 12px; letter-spacing: -0.01em; }
+  .tag {
+    font-size: 11.5px; color: var(--muted); border: 1px solid var(--line);
+    border-radius: 99px; padding: 1px 9px; white-space: nowrap;
+  }
+  .card p { margin: 8px 0; }
+  .card .sub { color: var(--muted); font-size: 14px; }
+
+  ol, ul { padding-left: 20px; margin: 8px 0; }
   li { margin: 6px 0; }
+  li::marker { color: var(--accent); font-weight: 600; }
+
   code, kbd {
-    font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px;
-    background: var(--code); padding: 1px 6px; border-radius: 4px;
+    font-family: var(--mono); font-size: 12.5px;
+    background: var(--tile); border: 1px solid var(--line);
+    padding: 1px 6px; border-radius: 5px;
   }
-  kbd { border: 1px solid var(--line); border-bottom-width: 2px; }
-  .note, .warn { border-radius: 8px; padding: 12px 14px; margin: 14px 0 4px; font-size: 14px; }
-  .note { background: var(--accent-soft); }
-  .warn { background: var(--warn-soft); color: #4a3a17; }
-  .note strong, .warn strong { display: block; margin-bottom: 2px; }
-  .optional {
-    font-size: 12px; font-weight: 500; color: var(--muted);
-    border: 1px solid var(--line); border-radius: 99px; padding: 1px 9px;
+  kbd { border-bottom-width: 2px; }
+
+  /* Tiles: like the icon tiles */
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 14px 0 6px; }
+  @media (max-width: 560px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tile {
+    background: var(--tile); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    padding: 16px 8px 12px; text-align: center;
   }
-  table { width: 100%; border-collapse: collapse; margin: 10px 0 4px; font-size: 14px; }
-  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 500; }
+  .tile svg { width: 26px; height: 26px; stroke: var(--accent); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .tile span { display: block; font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 8px; word-break: break-word; }
+
+  .callout {
+    border-radius: var(--radius-sm); padding: 12px 14px; margin: 14px 0 2px; font-size: 14px;
+    background: var(--accent-soft);
+  }
+  .callout.warn { background: var(--warn-soft); }
+  .callout .eyebrow { font-size: 11px; margin-bottom: 3px; color: var(--accent); }
+  .callout.warn .eyebrow { color: var(--warn); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 6px 0 0; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
   tr:last-child td { border-bottom: none; }
-  .example {
-    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-    margin: 10px 0; font-size: 14px;
+
+  .check { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 700px) { .check { grid-template-columns: 1fr; } }
+  .check li {
+    margin: 0; background: var(--tile); border: 1px solid var(--line);
+    border-radius: var(--radius-sm); padding: 10px 12px 10px 38px; position: relative; font-size: 14px;
   }
-  .chip { background: var(--code); border-radius: 6px; padding: 3px 10px; font-family: Consolas, monospace; font-size: 13px; }
-  .arrow { color: var(--muted); }
-  .check { list-style: none; padding-left: 0; }
-  .check li::before { content: "☐"; margin-right: 8px; color: var(--accent); }
-  footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 30px; }
+  .check li::before {
+    content: ""; position: absolute; left: 12px; top: 13px; width: 15px; height: 15px;
+    border: 1.5px solid var(--accent); border-radius: 4px;
+  }
+
+  footer { color: var(--muted); font-size: 13px; margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); }
 </style>
 </head>
 <body>
 <main>
 
-<header>
-  <h1>ClipName Image Saver: filename from clipboard</h1>
-  <p>Copy a name, right-click an image, save. The file gets your name, numbered automatically if it already exists.</p>
+<header class="hero">
+  <p class="eyebrow">Chrome extension · User guide</p>
+  <h1>ClipName.</h1>
+  <p class="lead">
+    Copy a name, right-click an image and save it as JPG, PNG or WebP.
+    The file gets the name you copied, numbered automatically if it already exists in the folder. Everything runs locally on your PC.
+  </p>
+  <div class="toolbar">
+    <button class="btn" id="themeToggle" type="button">Light / dark</button>
+    <nav class="toc" aria-label="Sections">
+      <a href="#setup">Setup</a>
+      <a href="#use">Using it</a>
+      <a href="#helper">Folder helper</a>
+      <a href="#help">Help</a>
+    </nav>
+  </div>
+  <p class="meta">4 sections · 9 cards · about 5 minutes</p>
 </header>
 
-<section>
-  <h2><span class="num">1</span>Load or update the extension</h2>
-  <ol>
-    <li>Open <code>chrome://extensions</code> in Chrome.</li>
-    <li>Turn on <strong>Developer mode</strong> (top right).</li>
-    <li>
-      <strong>First time:</strong> click <strong>Load unpacked</strong> and choose the folder
-      the extension folder (the one containing <code>manifest.json</code>).<br>
-      <strong>Already loaded:</strong> click the reload icon ⟳ on the <em>ClipName Image Saver</em> card.
-    </li>
-    <li>Chrome asks to allow <em>"Read data you copy and paste"</em>. Accept it, because the extension needs it to read the name you copied.</li>
-    <li>Check that the card shows <strong>version 1.1</strong>.</li>
-  </ol>
-  <div class="warn">
-    <strong>If the first save still uses the website's name</strong>
-    Chrome may still be running an old copy of the extension in the background. Restart Chrome once.
+<!-- ============ SETUP ============ -->
+<h2 class="group" id="setup">Setup</h2>
+<div class="grid">
+
+  <article class="card">
+    <div class="card-head"><p class="eyebrow">Step 1</p></div>
+    <h3>Load or update the extension</h3>
+    <ol>
+      <li>Open <code>chrome://extensions</code> in Chrome.</li>
+      <li>Turn on <strong>Developer mode</strong> (top right).</li>
+      <li><strong>First time:</strong> click <strong>Load unpacked</strong> and choose the extension folder (the one containing <code>manifest.json</code>).<br>
+          <strong>Already loaded:</strong> click the reload icon ⟳ on the <em>ClipName Image Saver</em> card.</li>
+      <li>Chrome asks to allow <em>"Read data you copy and paste"</em>. Accept it, because the extension needs it to read the name you copied.</li>
+      <li>Check that the card shows <strong>version 1.1</strong>.</li>
+    </ol>
+    <div class="callout warn">
+      <p class="eyebrow">If the first save still uses the website's name</p>
+      Chrome may still be running an old copy of the extension in the background. Restart Chrome once.
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-head"><p class="eyebrow">Step 2</p></div>
+    <h3>Turn the feature on or off</h3>
+    <ol>
+      <li>Click the extension icon in the Chrome toolbar (pin it via the puzzle icon 🧩 if you don't see it).</li>
+      <li>Under <strong>Filename</strong>, tick or untick <strong>Use clipboard text as filename</strong>.</li>
+    </ol>
+    <p class="sub">The same popup shows whether the folder helper is installed (see <a href="#helper">Folder helper</a>).</p>
+    <div class="tiles" aria-hidden="true">
+      <div class="tile"><svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg><span>clipboard</span></div>
+      <div class="tile"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span>image</span></div>
+      <div class="tile"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg><span>save</span></div>
+      <div class="tile"><svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg><span>number</span></div>
+    </div>
+  </article>
+
+</div>
+
+<!-- ============ USING IT ============ -->
+<h2 class="group" id="use">Using it</h2>
+<div class="grid">
+
+  <article class="card">
+    <div class="card-head"><p class="eyebrow">Step 3</p></div>
+    <h3>Save an image with your own name</h3>
+    <ol>
+      <li>Select the name you want, e.g. <code>Logo</code>, and copy it with <kbd>Ctrl</kbd> + <kbd>C</kbd>.</li>
+      <li>Right-click the image on the web page.</li>
+      <li>Choose <strong>ClipName Image Saver</strong> → <strong>Save as JPG</strong>, <strong>PNG</strong> or <strong>WEBP</strong>.</li>
+      <li>The Save As window opens with your name already filled in. Check the folder and click <strong>Save</strong>.</li>
+    </ol>
+    <p class="sub">If the file already exists in the folder you last saved to, the next number is used:</p>
+    <div class="tiles">
+      <div class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span>Logo.jpg</span></div>
+      <div class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span>Logo 1.jpg</span></div>
+      <div class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span>Logo 2.jpg</span></div>
+      <div class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span>…</span></div>
+    </div>
+    <p class="sub">Only the same file type counts: if <code>Logo.png</code> exists, saving as JPG still gives <code>Logo.jpg</code>.</p>
+    <div class="callout">
+      <p class="eyebrow">Your clipboard is not changed</p>
+      You can save several images in a row with the same copied name. Each one gets the next number.
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="card-head"><p class="eyebrow">Reference</p></div>
+    <h3>What clipboard text is accepted</h3>
+    <table>
+      <thead><tr><th>You copied</th><th>Suggested filename (JPG)</th></tr></thead>
+      <tbody>
+        <tr><td><code>Logo</code></td><td><code>Logo.jpg</code></td></tr>
+        <tr><td><code>photo.JPG</code></td><td><code>photo.jpg</code>, with the image extension dropped first</td></tr>
+        <tr><td><code>Kunde / Rechnung</code></td><td><code>Kunde Rechnung.jpg</code>, with invalid characters <code>\ / : * ? " &lt; &gt; |</code> removed</td></tr>
+        <tr><td>A web address (<code>https://…</code>, <code>www.…</code>)</td><td>Ignored. The website's filename is used.</td></tr>
+        <tr><td>Several lines, or more than 100 characters</td><td>Ignored. The website's filename is used.</td></tr>
+        <tr><td>Nothing / an image</td><td>Ignored. The website's filename is used.</td></tr>
+      </tbody>
+    </table>
+  </article>
+
+</div>
+
+<!-- ============ FOLDER HELPER ============ -->
+<h2 class="group" id="helper">Folder helper</h2>
+<div class="grid">
+
+  <article class="card">
+    <div class="card-head"><p class="eyebrow">Step 4</p><span class="tag">optional · recommended</span></div>
+    <h3>Install the folder helper</h3>
+    <p class="sub">
+      Without the helper, the extension only knows about files <em>Chrome</em> saved into that folder.
+      A file you copied there with Explorer or another program is <strong>not</strong> noticed, so you could be asked to overwrite it.
+      The helper reads the real folder, so every file is noticed.
+    </p>
+    <ol>
+      <li>In <code>chrome://extensions</code>, copy the <strong>ID</strong> shown on the <em>ClipName Image Saver</em> card
+        (32 letters, e.g. <code>abcdefghijklmnopabcdefghijklmnop</code>).</li>
+      <li>Open the <code>folder-helper</code> folder inside the extension folder.</li>
+      <li>Double-click <code>install.cmd</code>, paste the ID and press <kbd>Enter</kbd>. No admin rights are needed.</li>
+      <li>When it says <em>Installed</em>, press any key to close the window.</li>
+      <li>Reload the extension in <code>chrome://extensions</code> (⟳).</li>
+      <li>Open the extension popup. It should say <strong>Folder helper: installed (checks the real folder)</strong>.</li>
+    </ol>
+  </article>
+
+  <div class="grid one">
+    <article class="card">
+      <div class="card-head"><p class="eyebrow">Good to know</p></div>
+      <h3>Keep the folder where it is</h3>
+      <div class="callout warn">
+        <p class="eyebrow">Moved or reloaded from elsewhere?</p>
+        Chrome runs the helper from <code>folder-helper</code>. If you move or rename the extension folder, run <code>install.cmd</code> again.
+        Also run it again if the extension ID changes, which happens when the extension is loaded from a different folder.
+      </div>
+      <div class="callout">
+        <p class="eyebrow">What the helper can do</p>
+        It only lists file names that start with the copied name, in the folder you last saved to.
+        It never opens, changes or deletes files, and it doesn't use the network.
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="card-head"><p class="eyebrow">Step 5</p></div>
+      <h3>Remove the folder helper</h3>
+      <ol>
+        <li>Double-click <code>folder-helper\uninstall.cmd</code>.</li>
+        <li>Reload the extension. The popup now says <em>not installed (checks download history only)</em>. Everything else keeps working.</li>
+      </ol>
+    </article>
   </div>
-</section>
 
-<section>
-  <h2><span class="num">2</span>Save an image with your own name</h2>
-  <ol>
-    <li>Select the name you want, e.g. <code>Logo</code>, and copy it with <kbd>Ctrl</kbd> + <kbd>C</kbd>.</li>
-    <li>Right-click the image on the web page.</li>
-    <li>Choose <strong>Save as JPG</strong>, <strong>Save as PNG</strong> or <strong>Save as WEBP</strong>.</li>
-    <li>The Save As window opens with your name already filled in. Check the folder and click <strong>Save</strong>.</li>
-  </ol>
+</div>
 
-  <p style="margin-bottom:4px">If the file already exists in the folder you last saved to, the next number is used:</p>
-  <div class="example">
-    <span class="chip">Logo.jpg</span><span class="arrow">→</span>
-    <span class="chip">Logo 1.jpg</span><span class="arrow">→</span>
-    <span class="chip">Logo 2.jpg</span><span class="arrow">→</span>
-    <span class="chip">…</span>
-  </div>
-  <p style="margin-top:4px">Only the same file type counts: if <code>Logo.png</code> exists, saving as JPG still gives <code>Logo.jpg</code>.</p>
+<!-- ============ HELP ============ -->
+<h2 class="group" id="help">Help</h2>
+<div class="grid">
 
-  <div class="note">
-    <strong>Your clipboard is not changed</strong>
-    You can save several images in a row with the same copied name. Each one gets the next number.
-  </div>
-</section>
+  <article class="card">
+    <div class="card-head"><p class="eyebrow">Troubleshooting</p></div>
+    <h3>Something doesn't work</h3>
+    <table>
+      <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>The website's name is still suggested</td>
+          <td>Check that the popup switch is on and that the copied text is a single short line (see <a href="#use">Using it</a>). Restart Chrome once after updating.</td>
+        </tr>
+        <tr>
+          <td>No number added, although the file exists</td>
+          <td>Without the helper, files that didn't come from Chrome are not noticed, so install the <a href="#helper">folder helper</a>.
+            The check uses the folder of your <em>last</em> save. If you change the folder in the Save As window, numbering starts there from the next save.</td>
+        </tr>
+        <tr>
+          <td>A number is added, but the file was deleted</td>
+          <td>Without the helper, Chrome's download history can be a little behind. Just save again, or install the helper.</td>
+        </tr>
+        <tr>
+          <td>Popup says <em>not installed</em> after installing</td>
+          <td>Reload the extension. Check that the ID you pasted matches the card in <code>chrome://extensions</code>, and run <code>install.cmd</code> again if not.</td>
+        </tr>
+      </tbody>
+    </table>
+  </article>
 
-<section>
-  <h2><span class="num">3</span>What clipboard text is accepted</h2>
-  <table>
-    <tr><th>You copied</th><th>Suggested filename (JPG)</th></tr>
-    <tr><td><code>Logo</code></td><td><code>Logo.jpg</code></td></tr>
-    <tr><td><code>photo.JPG</code></td><td><code>photo.jpg</code> (the image extension is dropped first)</td></tr>
-    <tr><td><code>Kunde / Rechnung</code></td><td><code>Kunde Rechnung.jpg</code> (invalid characters <code>\ / : * ? " &lt; &gt; |</code> removed)</td></tr>
-    <tr><td>A web address (<code>https://…</code>, <code>www.…</code>)</td><td>Ignored. The website's filename is used.</td></tr>
-    <tr><td>Several lines, or more than 100 characters</td><td>Ignored. The website's filename is used.</td></tr>
-    <tr><td>Nothing / an image</td><td>Ignored. The website's filename is used.</td></tr>
-  </table>
-</section>
+  <article class="card">
+    <div class="card-head"><p class="eyebrow">Checklist</p></div>
+    <h3>Quick check after setup</h3>
+    <ul class="check">
+      <li>Extension shows version 1.1 and the clipboard permission was accepted</li>
+      <li>Popup: <em>Use clipboard text as filename</em> is ticked</li>
+      <li>Popup: <em>Folder helper: installed</em> (if you installed it)</li>
+      <li>Copy <code>Test</code>, then save an image as JPG twice into the same folder: you get <code>Test.jpg</code> and then <code>Test 1.jpg</code></li>
+    </ul>
+  </article>
 
-<section>
-  <h2><span class="num">4</span>Turn the feature on or off</h2>
-  <ol>
-    <li>Click the extension icon in the Chrome toolbar (pin it via the puzzle icon 🧩 if you don't see it).</li>
-    <li>Under <strong>Filename</strong>, tick or untick <strong>Use clipboard text as filename</strong>.</li>
-  </ol>
-  <p>The same popup shows the folder helper status (see step 5).</p>
-</section>
+</div>
 
-<section>
-  <h2><span class="num">5</span>Install the folder helper <span class="optional">optional, recommended</span></h2>
-  <p>
-    Without the helper, the extension only knows about files <em>Chrome</em> saved into that folder.
-    A file you copied there with Explorer or another program is <strong>not</strong> noticed, so you could be asked to overwrite it.
-    The helper reads the real folder, so every file is noticed.
-  </p>
-  <ol>
-    <li>In <code>chrome://extensions</code>, copy the <strong>ID</strong> shown on the <em>ClipName Image Saver</em> card
-      (32 letters, e.g. <code>abcdefghijklmnopabcdefghijklmnop</code>).</li>
-    <li>Open the <code>folder-helper</code> folder inside the extension folder.</li>
-    <li>Double-click <code>install.cmd</code>, paste the ID and press <kbd>Enter</kbd>. No admin rights are needed.</li>
-    <li>When it says <em>Installed</em>, press any key to close the window.</li>
-    <li>Reload the extension in <code>chrome://extensions</code> (⟳).</li>
-    <li>Open the extension popup. It should say <strong>Folder helper: installed (checks the real folder)</strong>.</li>
-  </ol>
-  <div class="warn">
-    <strong>Keep the folder where it is</strong>
-    Chrome runs the helper from <code>folder-helper</code>. If you move or rename the extension folder, run <code>install.cmd</code> again.
-    Also run it again if the extension ID changes, which happens when the extension is loaded from a different folder.
-  </div>
-  <div class="note">
-    <strong>What the helper can do</strong>
-    It only lists file names that start with the copied name, in the folder you last saved to.
-    It never opens, changes or deletes files, and it doesn't use the network.
-  </div>
-</section>
-
-<section>
-  <h2><span class="num">6</span>Remove the folder helper</h2>
-  <ol>
-    <li>Double-click <code>folder-helper\uninstall.cmd</code>.</li>
-    <li>Reload the extension. The popup now says <em>not installed (checks download history only)</em>. Everything else keeps working.</li>
-  </ol>
-</section>
-
-<section>
-  <h2><span class="num">7</span>Troubleshooting</h2>
-  <table>
-    <tr><th>Problem</th><th>What to do</th></tr>
-    <tr>
-      <td>The website's name is still suggested</td>
-      <td>Check that the popup switch is on and that the copied text is a single short line (see step 3). Restart Chrome once after updating.</td>
-    </tr>
-    <tr>
-      <td>No number added, although the file exists</td>
-      <td>Without the helper, files that didn't come from Chrome are not noticed, so install the helper (step 5).
-        The check uses the folder of your <em>last</em> save. If you change the folder in the Save As window, numbering starts there from the next save.</td>
-    </tr>
-    <tr>
-      <td>A number is added, but the file was deleted</td>
-      <td>Without the helper, Chrome's download history can be a little behind. Just save again, or install the helper.</td>
-    </tr>
-    <tr>
-      <td>Popup says <em>not installed</em> after installing</td>
-      <td>Reload the extension. Check that the ID you pasted matches the card in <code>chrome://extensions</code>, and run <code>install.cmd</code> again if not.</td>
-    </tr>
-  </table>
-</section>
-
-<section>
-  <h2><span class="num">✓</span>Quick check after setup</h2>
-  <ul class="check">
-    <li>Extension shows version 1.1 and the clipboard permission was accepted</li>
-    <li>Popup: <em>Use clipboard text as filename</em> is ticked</li>
-    <li>Popup: <em>Folder helper: installed</em> (if you installed it)</li>
-    <li>Copy <code>Test</code>, then save an image as JPG twice into the same folder: you get <code>Test.jpg</code> and then <code>Test 1.jpg</code></li>
-  </ul>
-</section>
-
-<footer>ClipName Image Saver 1.1 · runs locally, no data leaves your PC</footer>
+<footer>ClipName Image Saver 1.1 · MIT License · runs locally, no data leaves your PC</footer>
 
 </main>
+<script>
+  document.getElementById('themeToggle').addEventListener('click', function () {
+    var root = document.documentElement;
+    var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    localStorage.setItem('cn-theme', next);
+  });
+</script>
 </body>
 </html>
