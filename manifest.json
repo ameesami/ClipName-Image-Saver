@@ -7,7 +7,6 @@
     "clipboardRead",
     "contextMenus",
     "downloads",
-    "nativeMessaging",
     "notifications",
     "offscreen",
     "storage"

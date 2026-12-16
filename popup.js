@@ -19,14 +19,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('maintainAspectRatio').checked = settings.maintainAspectRatio;
   });
 
-  // Optional native folder helper status
-  const helperStatus = document.getElementById('helperStatus');
-  chrome.runtime.sendNativeMessage('clipname_image_saver.folder_helper', { cmd: 'ping' }, (resp) => {
-    helperStatus.textContent = (!chrome.runtime.lastError && resp && resp.ok)
-      ? 'Folder helper: installed (checks the real folder)'
-      : 'Folder helper: not installed (checks download history only)';
-  });
-
   // Quality slider
   const qualitySlider = document.getElementById('quality');
   qualitySlider.addEventListener('input', (e) => {

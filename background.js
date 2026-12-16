@@ -1,6 +1,3 @@
-// Initialize messages object
-let messages = {};
-
 // Helper function for notifications
 function notify(msg) {
   chrome.notifications.create({
@@ -40,7 +37,6 @@ function getSuggestedFilename(src, type) {
 // Clipboard filename + auto-numbering
 // ---------------------------------------------------------------------------
 
-const NATIVE_HOST = 'clipname_image_saver.folder_helper';
 const IMAGE_EXT_RE = /\.(jpe?g|png|webp|gif|bmp|avif|tiff?|svg|ico|heic)$/i;
 const RESERVED_RE = /^(con|prn|aux|nul|com\d|lpt\d)$/i;
 const MAX_CLIPBOARD_NAME = 100;
@@ -89,26 +85,7 @@ async function getLastFolder() {
   return hit ? splitPath(hit.filename)[0] : null;
 }
 
-// Optional native helper: really lists the folder. Resolves to a Set of
-// lower-case filenames, or null when the helper isn't installed / fails.
-function listFolderNative(folder, prefix) {
-  return new Promise(resolve => {
-    try {
-      chrome.runtime.sendNativeMessage(NATIVE_HOST, { cmd: 'list', dir: folder, prefix }, resp => {
-        if (chrome.runtime.lastError || !resp || !resp.ok) {
-          resolve(null);
-          return;
-        }
-        const files = Array.isArray(resp.files) ? resp.files : (resp.files ? [resp.files] : []);
-        resolve(new Set(files.map(n => String(n).toLowerCase())));
-      });
-    } catch (e) {
-      resolve(null);
-    }
-  });
-}
-
-// Fallback: files Chrome itself saved into that folder that still exist.
+// Files Chrome itself saved into that folder that still exist.
 async function listFolderFromHistory(folder) {
   const items = await chrome.downloads.search({ limit: 0 });
   const want = folder.toLowerCase();
@@ -142,7 +119,7 @@ async function getClipboardFilename(type) {
   try {
     const folder = await getLastFolder();
     if (!folder) return `${base}.${ext}`;
-    const taken = (await listFolderNative(folder, base)) || (await listFolderFromHistory(folder));
+    const taken = await listFolderFromHistory(folder);
     return nextFreeName(base, ext, taken);
   } catch (e) {
     return `${base}.${ext}`;
