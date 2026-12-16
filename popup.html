@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>ClipName Image Saver</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <img src="icons/icon48.png" alt="Logo" class="logo">
+      <h1>ClipName Image Saver</h1>
+    </div>
+    
+    <div class="settings">
+      <div class="setting-group">
+        <label>Quality</label>
+        <input type="range" id="quality" min="1" max="100" value="92" />
+        <span id="qualityValue">92%</span>
+      </div>
+
+      <div class="setting-group">
+        <label>Resize</label>
+        <div class="resize-inputs">
+          <input type="number" id="width" placeholder="Width" min="1" />
+          <span>×</span>
+          <input type="number" id="height" placeholder="Height" min="1" />
+        </div>
+        <label class="checkbox">
+          <input type="checkbox" id="maintainAspectRatio" checked />
+          Maintain aspect ratio
+        </label>
+      </div>
+
+      <div class="setting-group">
+        <label>Options</label>
+        <label class="checkbox">
+          <input type="checkbox" id="stripMetadata" />
+          Strip metadata
+        </label>
+        <label class="checkbox">
+          <input type="checkbox" id="optimizeImage" checked />
+          Optimize image
+        </label>
+      </div>
+
+      <div class="setting-group">
+        <label>Filename</label>
+        <label class="checkbox">
+          <input type="checkbox" id="useClipboardName" checked />
+          Use clipboard text as filename
+        </label>
+        <p class="hint">Numbered as "name 1", "name 2"… if it already exists in the last save folder.</p>
+        <p class="hint" id="helperStatus">Folder helper: checking…</p>
+      </div>
+
+    </div>
+
+    <div class="instructions">
+      <p>Right-click on any image to save it as:</p>
+      <ul>
+        <li>JPG (adjustable quality)</li>
+        <li>PNG (lossless)</li>
+        <li>WebP (adjustable quality)</li>
+      </ul>
+    </div>
+
+    <div class="footer">
+      <p class="version"></p>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
